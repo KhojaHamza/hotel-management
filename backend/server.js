@@ -17,6 +17,7 @@ app.use(express.json());
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', require('./routes/authRoutes'));
 
 app.use(notFound);
 app.use(errorHandler);
