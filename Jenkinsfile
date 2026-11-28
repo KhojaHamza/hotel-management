@@ -31,6 +31,9 @@ pipeline {
             steps {
                 deleteDir()
                 checkout scm
+                withCredentials([file(credentialsId: 'hotel-env', variable: 'ENVFILE')]) {
+                    sh 'cp "$ENVFILE" .env'
+                }
                 script {
                     env.COMPOSE_PROJECT_NAME = ('hotel-ci-' + env.BUILD_TAG).toLowerCase().replaceAll('[^a-z0-9_-]', '-')
                     env.APP_VERSION = env.TAG_NAME ?: env.COMPOSE_PROJECT_NAME
@@ -48,8 +51,8 @@ pipeline {
                 script {
                     env.DB_NAME = 'hotel_db'
                     env.DB_USER = 'hotel_user'
-                    env.DB_PASSWORD = sh(returnStdout: true, script: 'cat /proc/sys/kernel/random/uuid').trim()
-                    env.MYSQL_ROOT_PASSWORD = sh(returnStdout: true, script: 'cat /proc/sys/kernel/random/uuid').trim()
+                    env.DB_PASSWORD = UUID.randomUUID().toString()
+                    env.MYSQL_ROOT_PASSWORD = UUID.randomUUID().toString()
                     env.FRONTEND_PORT = '0'
                     env.BACKEND_PORT = '0'
                     runStage('Setup') {
