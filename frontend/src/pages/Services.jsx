@@ -5,6 +5,7 @@ import { getCustomers } from '../services/customerService'
 import { getRooms } from '../services/roomService'
 import { RESERVATION_STATUS } from '../utils/reservationConstants'
 import { SERVICE_CATEGORY_LABELS } from '../utils/serviceConstants'
+import PageHeader from '../components/PageHeader'
 
 const EMPTY_FORM = { reservationId: '', serviceId: '', quantity: 1 }
 
@@ -99,18 +100,21 @@ function Services() {
 
   return (
     <div className="container-fluid">
-      <h2 className="mb-4">Services hôteliers</h2>
+      <PageHeader
+        title="Services hôteliers"
+        subtitle="Commandes rattachées aux séjours en cours et catalogue des services"
+      />
 
       {error && <div className="alert alert-danger">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
       <div className="row g-4">
         <div className="col-lg-5">
-          <div className="card shadow-sm mb-4">
-            <div className="card-header fw-semibold">Nouvelle commande</div>
+          <div className="card mb-4">
+            <div className="card-header">Nouvelle commande</div>
             <div className="card-body">
               {stays.length === 0 ? (
-                <div className="text-muted">
+                <div className="empty-state py-3">
                   Aucun séjour en cours. Faites d'abord un check-in depuis les réservations.
                 </div>
               ) : (
@@ -175,10 +179,10 @@ function Services() {
             </div>
           </div>
 
-          <div className="card shadow-sm">
-            <div className="card-header fw-semibold">Catalogue</div>
+          <div className="card">
+            <div className="card-header">Catalogue</div>
             <div className="table-responsive">
-              <table className="table table-striped align-middle mb-0">
+              <table className="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Service</th>
@@ -189,8 +193,12 @@ function Services() {
                 <tbody>
                   {services.map((s) => (
                     <tr key={s.id}>
-                      <td>{s.name}</td>
-                      <td>{SERVICE_CATEGORY_LABELS[s.category]}</td>
+                      <td className="fw-semibold">{s.name}</td>
+                      <td>
+                        <span className="badge text-bg-secondary">
+                          {SERVICE_CATEGORY_LABELS[s.category]}
+                        </span>
+                      </td>
                       <td>{s.price} DT</td>
                     </tr>
                   ))}
@@ -201,10 +209,10 @@ function Services() {
         </div>
 
         <div className="col-lg-7">
-          <div className="card shadow-sm">
-            <div className="card-header fw-semibold">Commandes enregistrées</div>
+          <div className="card">
+            <div className="card-header">Commandes enregistrées</div>
             <div className="table-responsive">
-              <table className="table table-striped align-middle mb-0">
+              <table className="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Séjour</th>
@@ -217,8 +225,8 @@ function Services() {
                 <tbody>
                   {orders.length === 0 && (
                     <tr>
-                      <td colSpan="5" className="text-center text-muted">
-                        Aucune commande
+                      <td colSpan="5">
+                        <div className="empty-state">Aucune commande</div>
                       </td>
                     </tr>
                   )}
@@ -230,7 +238,7 @@ function Services() {
                         <td>{reservation ? stayLabel(reservation) : '-'}</td>
                         <td>{service ? service.name : '-'}</td>
                         <td>{o.quantity}</td>
-                        <td>{o.unitPrice * o.quantity} DT</td>
+                        <td className="fw-semibold">{o.unitPrice * o.quantity} DT</td>
                         <td>{new Date(o.orderedAt).toLocaleString('fr-FR')}</td>
                       </tr>
                     )

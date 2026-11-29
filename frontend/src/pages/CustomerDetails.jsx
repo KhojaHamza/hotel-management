@@ -34,7 +34,7 @@ function CustomerDetails() {
   }, [id])
 
   if (loading) {
-    return <div className="spinner-border" role="status" />
+    return <div className="text-center py-5"><div className="spinner-border" role="status" /></div>
   }
 
   if (!customer) {
@@ -52,46 +52,59 @@ function CustomerDetails() {
     const room = rooms.find((r) => r.id === roomId)
     return room ? room.number : '-'
   }
+  const initials = `${(customer.firstName || '').charAt(0)}${(customer.lastName || '').charAt(0)}`.toUpperCase()
 
   return (
-    <div style={{ maxWidth: 800 }}>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="mb-0">{customer.firstName} {customer.lastName}</h2>
+    <div style={{ maxWidth: 900 }}>
+      <div className="page-head-row">
+        <div className="profile-head">
+          <span className="avatar-lg">{initials}</span>
+          <div>
+            <h2 className="page-title">{customer.firstName} {customer.lastName}</h2>
+            <p className="page-sub">{history.length} réservation(s) enregistrée(s)</p>
+          </div>
+        </div>
         <div className="d-flex gap-2">
           <Link to="/customers" className="btn btn-outline-secondary">Retour</Link>
           <Link to={`/customers/${customer.id}/edit`} className="btn btn-primary">Modifier</Link>
         </div>
       </div>
 
-      <div className="card shadow-sm mb-4">
-        <div className="card-header fw-semibold">Coordonnées</div>
+      <div className="card mb-4">
+        <div className="card-header">Coordonnées</div>
         <div className="card-body">
-          <dl className="row mb-0">
-            <dt className="col-sm-4">Email</dt>
-            <dd className="col-sm-8">{customer.email}</dd>
-
-            <dt className="col-sm-4">Téléphone</dt>
-            <dd className="col-sm-8">{customer.phone}</dd>
-
-            <dt className="col-sm-4">CIN / Passeport</dt>
-            <dd className="col-sm-8">{customer.nationalId}</dd>
-
-            <dt className="col-sm-4">Adresse</dt>
-            <dd className="col-sm-8">{customer.address || '—'}</dd>
-
-            <dt className="col-sm-4">Client depuis</dt>
-            <dd className="col-sm-8 mb-0">{formatDate(customer.createdAt)}</dd>
+          <dl className="info-grid">
+            <div>
+              <dt>Email</dt>
+              <dd>{customer.email}</dd>
+            </div>
+            <div>
+              <dt>Téléphone</dt>
+              <dd>{customer.phone || '—'}</dd>
+            </div>
+            <div>
+              <dt>CIN / Passeport</dt>
+              <dd>{customer.nationalId || '—'}</dd>
+            </div>
+            <div>
+              <dt>Adresse</dt>
+              <dd>{customer.address || '—'}</dd>
+            </div>
+            <div>
+              <dt>Client depuis</dt>
+              <dd>{formatDate(customer.createdAt)}</dd>
+            </div>
           </dl>
         </div>
       </div>
 
-      <div className="card shadow-sm">
-        <div className="card-header fw-semibold">Historique des réservations</div>
+      <div className="card">
+        <div className="card-header">Historique des réservations</div>
         {history.length === 0 ? (
-          <div className="card-body text-muted">Aucune réservation pour ce client.</div>
+          <div className="empty-state">Aucune réservation pour ce client.</div>
         ) : (
           <div className="table-responsive">
-            <table className="table table-striped align-middle mb-0">
+            <table className="table table-hover align-middle mb-0">
               <thead>
                 <tr>
                   <th>Chambre</th>
@@ -104,10 +117,10 @@ function CustomerDetails() {
               <tbody>
                 {history.map((r) => (
                   <tr key={r.id}>
-                    <td>{roomNumber(r.roomId)}</td>
+                    <td><span className="num-pill">{roomNumber(r.roomId)}</span></td>
                     <td>{r.checkInDate}</td>
                     <td>{r.checkOutDate}</td>
-                    <td>{r.totalAmount} DT</td>
+                    <td className="fw-semibold">{r.totalAmount} DT</td>
                     <td>
                       <span className={`badge bg-${RESERVATION_STATUS_COLORS[r.status]}`}>
                         {RESERVATION_STATUS_LABELS[r.status]}

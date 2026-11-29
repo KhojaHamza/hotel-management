@@ -592,3 +592,116 @@ body {
   border-color: rgba(201, 162, 75, 0.45);
   color: #6e551a;
 }
+/* ============ Paiements : récapitulatif du séjour ============ */
+.sum-list {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid #eef1f6;
+  font-size: 0.92rem;
+}
+
+.sum-row span:first-child {
+  color: var(--muted);
+}
+
+.sum-row.sum-total {
+  background: #f6f8fc;
+  font-weight: 600;
+}
+
+.sum-row.sum-total span:first-child {
+  color: var(--navy-900);
+}
+
+.sum-balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.95rem 1rem;
+  font-size: 1.05rem;
+}
+
+.sum-balance.due {
+  background: rgba(217, 83, 79, 0.1);
+  color: #b03a37;
+}
+
+.sum-balance.ok {
+  background: rgba(46, 158, 107, 0.12);
+  color: #1f7a53;
+}
+
+/* ============ Fiche client ============ */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.avatar-lg {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--gold-light);
+  background: linear-gradient(135deg, var(--navy-900), var(--navy-500));
+  box-shadow: 0 8px 20px rgba(11, 31, 58, 0.25);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.1rem 1.5rem;
+  margin: 0;
+}
+
+.info-grid dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+
+.info-grid dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--navy-900);
+}
+
+/* ============ Alertes douces ============ */
+.alert-success {
+  background: rgba(46, 158, 107, 0.1);
+  border-color: rgba(46, 158, 107, 0.35);
+  color: #1f7a53;
+}
+
+.alert-info {
+  background: rgba(27, 79, 134, 0.08);
+  border-color: rgba(27, 79, 134, 0.25);
+  color: var(--navy-700);
+}
+
+.alert-danger {
+  background: #fdecec;
+  border-color: #f5c2c2;
+  color: #a12626;
+}
+
+.input-group .btn {
+  border-radius: 0 10px 10px 0;
+}

@@ -7,6 +7,7 @@ import { getPayments, createPayment } from '../services/paymentService'
 import { RESERVATION_STATUS, RESERVATION_STATUS_LABELS } from '../utils/reservationConstants'
 import { PAYMENT_METHOD, PAYMENT_METHOD_LABELS } from '../utils/paymentConstants'
 import { generateInvoice } from '../utils/invoice'
+import PageHeader from '../components/PageHeader'
 
 const EMPTY_FORM = { amount: '', method: PAYMENT_METHOD.CASH }
 
@@ -132,15 +133,18 @@ function Payments() {
 
   return (
     <div className="container-fluid">
-      <h2 className="mb-4">Paiements et facturation</h2>
+      <PageHeader
+        title="Paiements et facturation"
+        subtitle="Encaissez les paiements d'un séjour et générez la facture PDF"
+      />
 
       {error && <div className="alert alert-danger">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
       <div className="row g-4">
         <div className="col-lg-5">
-          <div className="card shadow-sm">
-            <div className="card-header fw-semibold">Nouveau paiement</div>
+          <div className="card">
+            <div className="card-header">Nouveau paiement</div>
             <div className="card-body">
               <div className="mb-3">
                 <label className="form-label">Réservation</label>
@@ -156,30 +160,28 @@ function Payments() {
 
               {selected && (
                 <>
-                  <ul className="list-group mb-3">
-                    <li className="list-group-item d-flex justify-content-between">
+                  <div className="sum-list mb-3">
+                    <div className="sum-row">
                       <span>Hébergement</span>
                       <span>{selected.totalAmount} DT</span>
-                    </li>
-                    <li className="list-group-item d-flex justify-content-between">
+                    </div>
+                    <div className="sum-row">
                       <span>Services</span>
                       <span>{servicesTotal} DT</span>
-                    </li>
-                    <li className="list-group-item d-flex justify-content-between fw-semibold">
+                    </div>
+                    <div className="sum-row sum-total">
                       <span>Total dû</span>
                       <span>{total} DT</span>
-                    </li>
-                    <li className="list-group-item d-flex justify-content-between">
+                    </div>
+                    <div className="sum-row">
                       <span>Déjà payé</span>
                       <span>{paid} DT</span>
-                    </li>
-                    <li className="list-group-item d-flex justify-content-between fw-bold">
+                    </div>
+                    <div className={`sum-balance ${balance > 0 ? 'due' : 'ok'}`}>
                       <span>Solde restant</span>
-                      <span className={balance > 0 ? 'text-danger' : 'text-success'}>
-                        {balance} DT
-                      </span>
-                    </li>
-                  </ul>
+                      <strong>{balance} DT</strong>
+                    </div>
+                  </div>
 
                   <form onSubmit={handleSubmit} noValidate>
                     <div className="mb-3">
@@ -220,7 +222,7 @@ function Payments() {
                       </select>
                     </div>
 
-                    <div className="d-flex gap-2">
+                    <div className="d-flex flex-wrap gap-2">
                       <button type="submit" className="btn btn-primary" disabled={submitting}>
                         {submitting ? 'Enregistrement...' : 'Enregistrer le paiement'}
                       </button>
@@ -240,10 +242,10 @@ function Payments() {
         </div>
 
         <div className="col-lg-7">
-          <div className="card shadow-sm">
-            <div className="card-header fw-semibold">Paiements de la réservation</div>
+          <div className="card">
+            <div className="card-header">Paiements de la réservation</div>
             <div className="table-responsive">
-              <table className="table table-striped align-middle mb-0">
+              <table className="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Date</th>
@@ -254,16 +256,22 @@ function Payments() {
                 <tbody>
                   {stayPayments.length === 0 && (
                     <tr>
-                      <td colSpan="3" className="text-center text-muted">
-                        {selected ? 'Aucun paiement' : 'Choisissez une réservation'}
+                      <td colSpan="3">
+                        <div className="empty-state">
+                          {selected ? 'Aucun paiement' : 'Choisissez une réservation'}
+                        </div>
                       </td>
                     </tr>
                   )}
                   {stayPayments.map((p) => (
                     <tr key={p.id}>
                       <td>{new Date(p.paidAt).toLocaleString('fr-FR')}</td>
-                      <td>{p.amount} DT</td>
-                      <td>{PAYMENT_METHOD_LABELS[p.method]}</td>
+                      <td className="fw-semibold">{p.amount} DT</td>
+                      <td>
+                        <span className="badge text-bg-primary">
+                          {PAYMENT_METHOD_LABELS[p.method]}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
