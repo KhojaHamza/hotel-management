@@ -18,7 +18,10 @@ app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/health', healthRoutes);
+app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/rooms', require('./routes/roomRoutes'));
+app.use('/api/customers', require('./routes/customerRoutes'));
 
 app.use(notFound);
 app.use(errorHandler);
