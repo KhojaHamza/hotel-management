@@ -5,6 +5,8 @@ import { ROLES } from '../utils/roles'
 import { ROOM_STATUS_LABELS } from '../utils/roomConstants'
 import { formatPrice } from '../utils/formatters'
 import RoomStatusBadge from '../components/RoomStatusBadge'
+import PageHeader from '../components/PageHeader'
+import { SearchIcon, PlusIcon } from '../components/Icons'
 import { deleteRoom, getRooms } from '../services/roomService'
 
 function Rooms() {
@@ -48,15 +50,21 @@ function Rooms() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2 className="mb-0">Chambres</h2>
-        {canManage && (
-          <Link to="/rooms/new" className="btn btn-primary">+ Nouvelle chambre</Link>
-        )}
-      </div>
+      <PageHeader
+        title="Chambres"
+        subtitle={loading ? 'Chargement...' : `${filteredRooms.length} chambre(s) affichée(s) sur ${rooms.length}`}
+        action={
+          canManage && (
+            <Link to="/rooms/new" className="btn btn-primary btn-add">
+              <PlusIcon size={18} /> Nouvelle chambre
+            </Link>
+          )
+        }
+      />
 
-      <div className="row g-2 mb-3">
-        <div className="col-md-4">
+      <div className="toolbar">
+        <div className="search-box">
+          <SearchIcon size={18} />
           <input
             className="form-control"
             placeholder="Rechercher par numéro..."
@@ -64,29 +72,27 @@ function Rooms() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="col-md-3">
-          <select
-            className="form-select"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="">Tous les états</option>
-            {Object.entries(ROOM_STATUS_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-        </div>
+        <select
+          className="form-select"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="">Tous les états</option>
+          {Object.entries(ROOM_STATUS_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
 
       {loading ? (
-        <div className="spinner-border" role="status" />
+        <div className="text-center py-5"><div className="spinner-border" role="status" /></div>
       ) : (
-        <div className="card shadow-sm">
+        <div className="card">
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
-              <thead className="table-light">
+              <thead>
                 <tr>
                   <th>N°</th>
                   <th>Type</th>
@@ -99,26 +105,28 @@ function Rooms() {
               <tbody>
                 {filteredRooms.length === 0 ? (
                   <tr>
-                    <td colSpan={canManage ? 6 : 5} className="text-center text-muted py-4">
-                      Aucune chambre trouvée.
+                    <td colSpan={canManage ? 6 : 5}>
+                      <div className="empty-state">Aucune chambre trouvée.</div>
                     </td>
                   </tr>
                 ) : (
                   filteredRooms.map((room) => (
                     <tr key={room.id}>
-                      <td className="fw-semibold">{room.number}</td>
+                      <td><span className="num-pill">{room.number}</span></td>
                       <td>{room.type}</td>
-                      <td>{room.capacity}</td>
-                      <td>{formatPrice(room.pricePerNight)}</td>
+                      <td>{room.capacity} pers.</td>
+                      <td className="fw-semibold">{formatPrice(room.pricePerNight)}</td>
                       <td><RoomStatusBadge status={room.status} /></td>
                       {canManage && (
-                        <td className="text-end">
-                          <Link to={`/rooms/${room.id}/edit`} className="btn btn-sm btn-outline-primary me-2">
-                            Modifier
-                          </Link>
-                          <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(room)}>
-                            Supprimer
-                          </button>
+                        <td>
+                          <div className="table-actions">
+                            <Link to={`/rooms/${room.id}/edit`} className="btn btn-sm btn-outline-primary">
+                              Modifier
+                            </Link>
+                            <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(room)}>
+                              Supprimer
+                            </button>
+                          </div>
                         </td>
                       )}
                     </tr>

@@ -15,6 +15,8 @@ import {
   RESERVATION_STATUS_LABELS,
   RESERVATION_STATUS_COLORS,
 } from '../utils/reservationConstants'
+import PageHeader from '../components/PageHeader'
+import { PlusIcon } from '../components/Icons'
 
 function Reservations() {
   const [reservations, setReservations] = useState([])
@@ -89,12 +91,15 @@ function Reservations() {
 
   return (
     <div className="container-fluid">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="mb-0">Réservations</h2>
-        <Link to="/reservations/new" className="btn btn-primary">
-          Nouvelle réservation
-        </Link>
-      </div>
+      <PageHeader
+        title="Réservations"
+        subtitle={`${filtered.length} réservation(s) affichée(s) sur ${reservations.length}`}
+        action={
+          <Link to="/reservations/new" className="btn btn-primary btn-add">
+            <PlusIcon size={18} /> Nouvelle réservation
+          </Link>
+        }
+      />
 
       {error && <div className="alert alert-danger">{error}</div>}
 
@@ -115,90 +120,103 @@ function Reservations() {
         </div>
       )}
 
-      <select
-        className="form-select mb-3 w-auto"
-        value={statusFilter}
-        onChange={(e) => setStatusFilter(e.target.value)}
-      >
-        <option value="">Tous les statuts</option>
-        {Object.values(RESERVATION_STATUS).map((s) => (
-          <option key={s} value={s}>
-            {RESERVATION_STATUS_LABELS[s]}
-          </option>
-        ))}
-      </select>
+      <div className="toolbar">
+        <select
+          className="form-select"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="">Tous les statuts</option>
+          {Object.values(RESERVATION_STATUS).map((s) => (
+            <option key={s} value={s}>
+              {RESERVATION_STATUS_LABELS[s]}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <div className="table-responsive">
-        <table className="table table-striped align-middle">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Client</th>
-              <th>Chambre</th>
-              <th>Arrivée</th>
-              <th>Départ</th>
-              <th>Montant</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 && (
+      <div className="card">
+        <div className="table-responsive">
+          <table className="table table-hover align-middle mb-0">
+            <thead>
               <tr>
-                <td colSpan="8" className="text-center text-muted">
-                  Aucune réservation
-                </td>
+                <th>#</th>
+                <th>Client</th>
+                <th>Chambre</th>
+                <th>Arrivée</th>
+                <th>Départ</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th className="text-end">Actions</th>
               </tr>
-            )}
-            {filtered.map((r) => (
-              <tr key={r.id}>
-                <td>{r.id}</td>
-                <td>{customerName(r.customerId)}</td>
-                <td>{roomNumber(r.roomId)}</td>
-                <td>{r.checkInDate}</td>
-                <td>{r.checkOutDate}</td>
-                <td>{r.totalAmount} DT</td>
-                <td>
-                  <span className={`badge bg-${RESERVATION_STATUS_COLORS[r.status]}`}>
-                    {RESERVATION_STATUS_LABELS[r.status]}
-                  </span>
-                </td>
-                <td>
-                  {r.status === RESERVATION_STATUS.CONFIRMED && (
-                    <div className="d-flex flex-wrap gap-2">
-                      <button
-                        className="btn btn-sm btn-success"
-                        onClick={() => runAction(() => checkIn(r.id))}
-                      >
-                        Check-in
-                      </button>
-                      <Link
-                        to={`/reservations/${r.id}/edit`}
-                        className="btn btn-sm btn-outline-primary"
-                      >
-                        Modifier
-                      </Link>
-                      <button
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => handleCancel(r.id)}
-                      >
-                        Annuler
-                      </button>
+            </thead>
+            <tbody>
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan="8">
+                    <div className="empty-state">Aucune réservation</div>
+                  </td>
+                </tr>
+              )}
+              {filtered.map((r) => (
+                <tr key={r.id}>
+                  <td className="text-muted">{r.id}</td>
+                  <td>
+                    <div className="cell-person">
+                      <span className="avatar-sm">
+                        {customerName(r.customerId).charAt(0).toUpperCase()}
+                      </span>
+                      <span className="fw-semibold">{customerName(r.customerId)}</span>
                     </div>
-                  )}
-                  {r.status === RESERVATION_STATUS.CHECKED_IN && (
-                    <button
-                      className="btn btn-sm btn-warning"
-                      onClick={() => runAction(() => checkOut(r.id))}
-                    >
-                      Check-out
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  </td>
+                  <td><span className="num-pill">{roomNumber(r.roomId)}</span></td>
+                  <td>{r.checkInDate}</td>
+                  <td>{r.checkOutDate}</td>
+                  <td className="fw-semibold">{r.totalAmount} DT</td>
+                  <td>
+                    <span className={`badge bg-${RESERVATION_STATUS_COLORS[r.status]}`}>
+                      {RESERVATION_STATUS_LABELS[r.status]}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="table-actions">
+                      {r.status === RESERVATION_STATUS.CONFIRMED && (
+                        <>
+                          <button
+                            className="btn btn-sm btn-success"
+                            onClick={() => runAction(() => checkIn(r.id))}
+                          >
+                            Check-in
+                          </button>
+                          <Link
+                            to={`/reservations/${r.id}/edit`}
+                            className="btn btn-sm btn-outline-primary"
+                          >
+                            Modifier
+                          </Link>
+                          <button
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => handleCancel(r.id)}
+                          >
+                            Annuler
+                          </button>
+                        </>
+                      )}
+                      {r.status === RESERVATION_STATUS.CHECKED_IN && (
+                        <button
+                          className="btn btn-sm btn-warning"
+                          onClick={() => runAction(() => checkOut(r.id))}
+                        >
+                          Check-out
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   )

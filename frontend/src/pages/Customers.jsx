@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { ROLES } from '../utils/roles'
+import PageHeader from '../components/PageHeader'
+import { SearchIcon, PlusIcon } from '../components/Icons'
 import { deleteCustomer, getCustomers } from '../services/customerService'
 
 function Customers() {
@@ -42,15 +44,24 @@ function Customers() {
     c.phone.includes(term)
   )
 
+  const initials = (c) =>
+    `${(c.firstName || '').charAt(0)}${(c.lastName || '').charAt(0)}`.toUpperCase()
+
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2 className="mb-0">Clients</h2>
-        <Link to="/customers/new" className="btn btn-primary">+ Nouveau client</Link>
-      </div>
+      <PageHeader
+        title="Clients"
+        subtitle={loading ? 'Chargement...' : `${filteredCustomers.length} client(s) affiché(s) sur ${customers.length}`}
+        action={
+          <Link to="/customers/new" className="btn btn-primary btn-add">
+            <PlusIcon size={18} /> Nouveau client
+          </Link>
+        }
+      />
 
-      <div className="row g-2 mb-3">
-        <div className="col-md-5">
+      <div className="toolbar">
+        <div className="search-box">
+          <SearchIcon size={18} />
           <input
             className="form-control"
             placeholder="Rechercher par nom, email ou téléphone..."
@@ -63,15 +74,14 @@ function Customers() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       {loading ? (
-        <div className="spinner-border" role="status" />
+        <div className="text-center py-5"><div className="spinner-border" role="status" /></div>
       ) : (
-        <div className="card shadow-sm">
+        <div className="card">
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
-              <thead className="table-light">
+              <thead>
                 <tr>
-                  <th>Nom</th>
-                  <th>Email</th>
+                  <th>Client</th>
                   <th>Téléphone</th>
                   <th className="text-end">Actions</th>
                 </tr>
@@ -79,32 +89,43 @@ function Customers() {
               <tbody>
                 {filteredCustomers.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="text-center text-muted py-4">
-                      Aucun client trouvé.
+                    <td colSpan={3}>
+                      <div className="empty-state">Aucun client trouvé.</div>
                     </td>
                   </tr>
                 ) : (
                   filteredCustomers.map((customer) => (
                     <tr key={customer.id}>
-                      <td className="fw-semibold">
-                        <Link to={`/customers/${customer.id}`} className="text-decoration-none">
-                          {customer.firstName} {customer.lastName}
-                        </Link>
+                      <td>
+                        <div className="cell-person">
+                          <span className="avatar-sm">{initials(customer)}</span>
+                          <div>
+                            <Link
+                              to={`/customers/${customer.id}`}
+                              className="fw-semibold text-decoration-none"
+                              style={{ color: 'var(--navy-900)' }}
+                            >
+                              {customer.firstName} {customer.lastName}
+                            </Link>
+                            <div className="cell-sub">{customer.email}</div>
+                          </div>
+                        </div>
                       </td>
-                      <td>{customer.email}</td>
                       <td>{customer.phone}</td>
-                      <td className="text-end">
-                        <Link to={`/customers/${customer.id}`} className="btn btn-sm btn-outline-secondary me-2">
-                          Voir
-                        </Link>
-                        <Link to={`/customers/${customer.id}/edit`} className="btn btn-sm btn-outline-primary me-2">
-                          Modifier
-                        </Link>
-                        {canDelete && (
-                          <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(customer)}>
-                            Supprimer
-                          </button>
-                        )}
+                      <td>
+                        <div className="table-actions">
+                          <Link to={`/customers/${customer.id}`} className="btn btn-sm btn-outline-secondary">
+                            Voir
+                          </Link>
+                          <Link to={`/customers/${customer.id}/edit`} className="btn btn-sm btn-outline-primary">
+                            Modifier
+                          </Link>
+                          {canDelete && (
+                            <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(customer)}>
+                              Supprimer
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))
