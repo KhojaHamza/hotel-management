@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import ReservationForm from '../components/ReservationForm'
+import PageHeader from '../components/PageHeader'
 import {
   createReservation,
   getReservationById,
@@ -58,7 +59,11 @@ function ReservationFormPage() {
 
   return (
     <div className="container-fluid">
-      <h2 className="mb-4">{isEdit ? 'Modifier la réservation' : 'Nouvelle réservation'}</h2>
+      <PageHeader
+        title={isEdit ? 'Modifier la réservation' : 'Nouvelle réservation'}
+        subtitle="Le prix est calculé à partir du tarif de la chambre et du nombre de nuits"
+        action={<Link to="/reservations" className="btn btn-outline-secondary">Retour</Link>}
+      />
       {error && <div className="alert alert-danger">{error}</div>}
       {(!isEdit || reservation) && (
         <ReservationForm

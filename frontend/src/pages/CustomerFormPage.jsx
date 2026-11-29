@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CustomerForm from '../components/CustomerForm'
+import PageHeader from '../components/PageHeader'
 import { createCustomer, getCustomerById, updateCustomer } from '../services/customerService'
 
 function CustomerFormPage() {
@@ -42,7 +43,7 @@ function CustomerFormPage() {
   }
 
   if (loading) {
-    return <div className="spinner-border" role="status" />
+    return <div className="text-center py-5"><div className="spinner-border" role="status" /></div>
   }
 
   if (isEdit && !customer) {
@@ -55,15 +56,17 @@ function CustomerFormPage() {
   }
 
   return (
-    <div style={{ maxWidth: 720 }}>
-      <h2 className="mb-4">
-        {isEdit ? `Modifier ${customer.firstName} ${customer.lastName}` : 'Nouveau client'}
-      </h2>
+    <div style={{ maxWidth: 760 }}>
+      <PageHeader
+        title={isEdit ? `Modifier ${customer.firstName} ${customer.lastName}` : 'Nouveau client'}
+        subtitle={isEdit ? 'Mettez à jour le profil du client' : 'Créez le profil du client'}
+        action={<Link to="/customers" className="btn btn-outline-secondary">Retour</Link>}
+      />
 
       {error && <div className="alert alert-danger">{error}</div>}
 
-      <div className="card shadow-sm">
-        <div className="card-body">
+      <div className="card">
+        <div className="card-body p-4">
           <CustomerForm
             initialValues={isEdit ? customer : undefined}
             onSubmit={handleSubmit}

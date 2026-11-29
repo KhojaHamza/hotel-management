@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import RoomForm from '../components/RoomForm'
+import PageHeader from '../components/PageHeader'
 import { createRoom, getRoomById, updateRoom } from '../services/roomService'
 
 function RoomFormPage() {
@@ -42,7 +43,7 @@ function RoomFormPage() {
   }
 
   if (loading) {
-    return <div className="spinner-border" role="status" />
+    return <div className="text-center py-5"><div className="spinner-border" role="status" /></div>
   }
 
   if (isEdit && !room) {
@@ -55,13 +56,17 @@ function RoomFormPage() {
   }
 
   return (
-    <div style={{ maxWidth: 720 }}>
-      <h2 className="mb-4">{isEdit ? `Modifier la chambre ${room.number}` : 'Nouvelle chambre'}</h2>
+    <div style={{ maxWidth: 760 }}>
+      <PageHeader
+        title={isEdit ? `Modifier la chambre ${room.number}` : 'Nouvelle chambre'}
+        subtitle={isEdit ? 'Mettez à jour les informations de la chambre' : 'Renseignez les informations de la nouvelle chambre'}
+        action={<Link to="/rooms" className="btn btn-outline-secondary">Retour</Link>}
+      />
 
       {error && <div className="alert alert-danger">{error}</div>}
 
-      <div className="card shadow-sm">
-        <div className="card-body">
+      <div className="card">
+        <div className="card-body p-4">
           <RoomForm
             initialValues={isEdit ? room : undefined}
             onSubmit={handleSubmit}
