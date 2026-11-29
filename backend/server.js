@@ -25,6 +25,7 @@ app.use('/api/customers', require('./routes/customerRoutes'));
 app.use('/api/reservations', require('./routes/reservationRoutes'));
 app.use('/api/services', require('./routes/serviceRoutes'));
 app.use('/api/payments', require('./routes/paymentRoutes'));
+app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 
 app.use(notFound);
 app.use(errorHandler);
