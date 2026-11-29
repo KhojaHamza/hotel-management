@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ChartCanvas from '../components/ChartCanvas'
 import { HomeIcon, PercentIcon, CalendarIcon, TrendingIcon } from '../components/Icons'
+import { useAuth } from '../hooks/useAuth'
 import { getRooms } from '../services/roomService'
 import { getReservations } from '../services/reservationService'
 import { getPayments } from '../services/paymentService'
@@ -118,6 +119,8 @@ function KpiCard({ title, value, tone, icon }) {
 }
 
 function Dashboard() {
+  const { hasRole } = useAuth()
+  const canSeeRevenue = hasRole(['admin', 'manager'])
   const [stats, setStats] = useState(null)
   const [error, setError] = useState('')
 
@@ -166,61 +169,67 @@ function Dashboard() {
           tone="gold"
           icon={<CalendarIcon size={24} />}
         />
-        <KpiCard
-          title="Revenus du mois"
-          value={money(stats.monthRevenue)}
-          tone="rose"
-          icon={<TrendingIcon size={24} />}
-        />
+        {canSeeRevenue && (
+          <KpiCard
+            title="Revenus du mois"
+            value={money(stats.monthRevenue)}
+            tone="rose"
+            icon={<TrendingIcon size={24} />}
+          />
+        )}
       </div>
 
       <div className="row g-4">
-        <div className="col-lg-6">
-          <div className="card h-100">
-            <div className="card-header">Revenus des 7 derniers jours (DT)</div>
-            <div className="card-body">
-              <ChartCanvas
-                type="bar"
-                labels={stats.dailyLabels}
-                options={barOptions}
-                datasets={[
-                  {
-                    label: 'Revenus',
-                    data: stats.dailyValues,
-                    backgroundColor: NAVY,
-                    borderRadius: 8,
-                    maxBarThickness: 38,
-                  },
-                ]}
-              />
+        {canSeeRevenue && (
+          <div className="col-lg-6">
+            <div className="card h-100">
+              <div className="card-header">Revenus des 7 derniers jours (DT)</div>
+              <div className="card-body">
+                <ChartCanvas
+                  type="bar"
+                  labels={stats.dailyLabels}
+                  options={barOptions}
+                  datasets={[
+                    {
+                      label: 'Revenus',
+                      data: stats.dailyValues,
+                      backgroundColor: NAVY,
+                      borderRadius: 8,
+                      maxBarThickness: 38,
+                    },
+                  ]}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        <div className="col-lg-6">
-          <div className="card h-100">
-            <div className="card-header">Revenus des 6 derniers mois (DT)</div>
-            <div className="card-body">
-              <ChartCanvas
-                type="line"
-                labels={stats.monthlyLabels}
-                options={barOptions}
-                datasets={[
-                  {
-                    label: 'Revenus',
-                    data: stats.monthlyValues,
-                    borderColor: GOLD,
-                    backgroundColor: 'rgba(201, 162, 75, 0.18)',
-                    pointBackgroundColor: NAVY,
-                    pointRadius: 4,
-                    fill: true,
-                    tension: 0.35,
-                  },
-                ]}
-              />
+        {canSeeRevenue && (
+          <div className="col-lg-6">
+            <div className="card h-100">
+              <div className="card-header">Revenus des 6 derniers mois (DT)</div>
+              <div className="card-body">
+                <ChartCanvas
+                  type="line"
+                  labels={stats.monthlyLabels}
+                  options={barOptions}
+                  datasets={[
+                    {
+                      label: 'Revenus',
+                      data: stats.monthlyValues,
+                      borderColor: GOLD,
+                      backgroundColor: 'rgba(201, 162, 75, 0.18)',
+                      pointBackgroundColor: NAVY,
+                      pointRadius: 4,
+                      fill: true,
+                      tension: 0.35,
+                    },
+                  ]}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         <div className="col-lg-6">
           <div className="card h-100">
