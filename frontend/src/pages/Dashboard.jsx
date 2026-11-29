@@ -1,14 +1,42 @@
 import { useEffect, useState } from 'react'
 import ChartCanvas from '../components/ChartCanvas'
+import { HomeIcon, PercentIcon, CalendarIcon, TrendingIcon } from '../components/Icons'
 import { getRooms } from '../services/roomService'
 import { getReservations } from '../services/reservationService'
 import { getPayments } from '../services/paymentService'
-import { ROOM_STATUS } from '../utils/roomConstants'
+import { ROOM_STATUS, ROOM_STATUS_LABELS } from '../utils/roomConstants'
 import { RESERVATION_STATUS, RESERVATION_STATUS_LABELS } from '../utils/reservationConstants'
 
 const pad = (n) => String(n).padStart(2, '0')
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const monthKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`
+const money = (n) => `${Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} DT`
+
+// Palette alignée sur la page de connexion
+const NAVY = '#1b4f86'
+const GOLD = '#c9a24b'
+const RESERVATION_COLORS = [NAVY, '#2e9e6b', '#8a97ab', '#d9534f']
+const ROOM_COLORS = {
+  available: '#2e9e6b',
+  occupied: NAVY,
+  cleaning: GOLD,
+  maintenance: '#8a97ab',
+}
+
+const barOptions = {
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { display: false } },
+    y: { beginAtZero: true, grid: { color: '#eef1f6' } },
+  },
+}
+
+const doughnutOptions = {
+  cutout: '68%',
+  plugins: {
+    legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 16 } },
+  },
+}
 
 // Calcule tous les indicateurs à partir des données (appelé une seule fois au chargement)
 function buildStats(rooms, reservations, payments) {
@@ -30,7 +58,7 @@ function buildStats(rooms, reservations, payments) {
     dailyValues.push(
       payments
         .filter((p) => dayKey(new Date(p.paidAt)) === key)
-        .reduce((sum, p) => sum + p.amount, 0)
+        .reduce((sum, p) => sum + Number(p.amount), 0)
     )
   }
 
@@ -43,13 +71,18 @@ function buildStats(rooms, reservations, payments) {
     monthlyValues.push(
       payments
         .filter((p) => monthKey(new Date(p.paidAt)) === key)
-        .reduce((sum, p) => sum + p.amount, 0)
+        .reduce((sum, p) => sum + Number(p.amount), 0)
     )
   }
 
   const statuses = Object.values(RESERVATION_STATUS)
   const statusLabels = statuses.map((s) => RESERVATION_STATUS_LABELS[s])
   const statusValues = statuses.map((s) => reservations.filter((r) => r.status === s).length)
+
+  const roomStatuses = Object.values(ROOM_STATUS)
+  const roomLabels = roomStatuses.map((s) => ROOM_STATUS_LABELS[s] || s)
+  const roomValues = roomStatuses.map((s) => rooms.filter((r) => r.status === s).length)
+  const roomColors = roomStatuses.map((s) => ROOM_COLORS[s] || '#8a97ab')
 
   return {
     totalRooms: rooms.length,
@@ -62,16 +95,22 @@ function buildStats(rooms, reservations, payments) {
     monthlyValues,
     statusLabels,
     statusValues,
+    roomLabels,
+    roomValues,
+    roomColors,
   }
 }
 
-function KpiCard({ title, value, color }) {
+function KpiCard({ title, value, tone, icon }) {
   return (
     <div className="col-sm-6 col-xl-3">
-      <div className="card shadow-sm h-100">
-        <div className="card-body">
-          <div className="text-muted small">{title}</div>
-          <div className={`fs-2 fw-bold text-${color}`}>{value}</div>
+      <div className="card h-100">
+        <div className="kpi">
+          <div className={`kpi-icon kpi-${tone}`}>{icon}</div>
+          <div>
+            <div className="kpi-label">{title}</div>
+            <div className="kpi-value">{value}</div>
+          </div>
         </div>
       </div>
     </div>
@@ -108,43 +147,74 @@ function Dashboard() {
 
   return (
     <div className="container-fluid">
-      <h2 className="mb-4">Dashboard</h2>
+      <div className="page-head">
+        <h2 className="page-title">Dashboard</h2>
+        <p className="page-sub">Vue d'ensemble de l'activité de l'hôtel</p>
+      </div>
 
       <div className="row g-3 mb-4">
-        <KpiCard title="Chambres" value={stats.totalRooms} color="primary" />
-        <KpiCard title="Taux d'occupation" value={`${stats.occupancyRate} %`} color="success" />
-        <KpiCard title="Réservations actives" value={stats.activeReservations} color="warning" />
-        <KpiCard title="Revenus du mois" value={`${stats.monthRevenue} DT`} color="danger" />
+        <KpiCard title="Chambres" value={stats.totalRooms} tone="navy" icon={<HomeIcon size={24} />} />
+        <KpiCard
+          title="Taux d'occupation"
+          value={`${stats.occupancyRate} %`}
+          tone="green"
+          icon={<PercentIcon size={24} />}
+        />
+        <KpiCard
+          title="Réservations actives"
+          value={stats.activeReservations}
+          tone="gold"
+          icon={<CalendarIcon size={24} />}
+        />
+        <KpiCard
+          title="Revenus du mois"
+          value={money(stats.monthRevenue)}
+          tone="rose"
+          icon={<TrendingIcon size={24} />}
+        />
       </div>
 
       <div className="row g-4">
         <div className="col-lg-6">
-          <div className="card shadow-sm">
-            <div className="card-header fw-semibold">Revenus des 7 derniers jours (DT)</div>
+          <div className="card h-100">
+            <div className="card-header">Revenus des 7 derniers jours (DT)</div>
             <div className="card-body">
               <ChartCanvas
                 type="bar"
                 labels={stats.dailyLabels}
-                datasets={[{ label: 'Revenus', data: stats.dailyValues, backgroundColor: '#0d6efd' }]}
+                options={barOptions}
+                datasets={[
+                  {
+                    label: 'Revenus',
+                    data: stats.dailyValues,
+                    backgroundColor: NAVY,
+                    borderRadius: 8,
+                    maxBarThickness: 38,
+                  },
+                ]}
               />
             </div>
           </div>
         </div>
 
         <div className="col-lg-6">
-          <div className="card shadow-sm">
-            <div className="card-header fw-semibold">Revenus des 6 derniers mois (DT)</div>
+          <div className="card h-100">
+            <div className="card-header">Revenus des 6 derniers mois (DT)</div>
             <div className="card-body">
               <ChartCanvas
                 type="line"
                 labels={stats.monthlyLabels}
+                options={barOptions}
                 datasets={[
                   {
                     label: 'Revenus',
                     data: stats.monthlyValues,
-                    borderColor: '#198754',
-                    backgroundColor: '#198754',
-                    tension: 0.3,
+                    borderColor: GOLD,
+                    backgroundColor: 'rgba(201, 162, 75, 0.18)',
+                    pointBackgroundColor: NAVY,
+                    pointRadius: 4,
+                    fill: true,
+                    tension: 0.35,
                   },
                 ]}
               />
@@ -153,18 +223,28 @@ function Dashboard() {
         </div>
 
         <div className="col-lg-6">
-          <div className="card shadow-sm">
-            <div className="card-header fw-semibold">Réservations par statut</div>
+          <div className="card h-100">
+            <div className="card-header">Réservations par statut</div>
             <div className="card-body">
               <ChartCanvas
                 type="doughnut"
                 labels={stats.statusLabels}
-                datasets={[
-                  {
-                    data: stats.statusValues,
-                    backgroundColor: ['#0d6efd', '#198754', '#6c757d', '#dc3545'],
-                  },
-                ]}
+                options={doughnutOptions}
+                datasets={[{ data: stats.statusValues, backgroundColor: RESERVATION_COLORS, borderWidth: 0 }]}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="col-lg-6">
+          <div className="card h-100">
+            <div className="card-header">Chambres par état</div>
+            <div className="card-body">
+              <ChartCanvas
+                type="doughnut"
+                labels={stats.roomLabels}
+                options={doughnutOptions}
+                datasets={[{ data: stats.roomValues, backgroundColor: stats.roomColors, borderWidth: 0 }]}
               />
             </div>
           </div>
