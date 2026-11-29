@@ -12,6 +12,7 @@ import { deleteRoom, getRooms } from '../services/roomService'
 function Rooms() {
   const { hasRole } = useAuth()
   const canManage = hasRole([ROLES.ADMIN, ROLES.MANAGER])
+  const canDelete = hasRole([ROLES.ADMIN])
 
   const [rooms, setRooms] = useState([])
   const [loading, setLoading] = useState(true)
@@ -123,9 +124,7 @@ function Rooms() {
                             <Link to={`/rooms/${room.id}/edit`} className="btn btn-sm btn-outline-primary">
                               Modifier
                             </Link>
-                            <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(room)}>
-                              Supprimer
-                            </button>
+                            {canDelete && (<button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(room)}>Supprimer</button>)}
                           </div>
                         </td>
                       )}
