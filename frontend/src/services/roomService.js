@@ -43,3 +43,10 @@ export async function updateRoom(id, data) {
 export async function deleteRoom(id) {
   await apiFetch(`/rooms/${id}`, { method: 'DELETE' })
 }
+
+export async function getAvailableRoomsForPeriod(checkInDate, checkOutDate) {
+  const rooms = await apiFetch(
+    `/rooms/available?check_in=${checkInDate}&check_out=${checkOutDate}`
+  )
+  return rooms.map(fromApi)
+}
