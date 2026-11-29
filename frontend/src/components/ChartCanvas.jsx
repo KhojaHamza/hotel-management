@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Chart, registerables } from 'chart.js'
 
 Chart.register(...registerables)
+Chart.defaults.font.family = "'Poppins', system-ui, sans-serif"
+Chart.defaults.color = '#6b7a90'
 
 function ChartCanvas({ type, labels, datasets, options }) {
   const canvasRef = useRef(null)
