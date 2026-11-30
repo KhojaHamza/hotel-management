@@ -71,3 +71,15 @@ CREATE TABLE IF NOT EXISTS reservation_services (
   CONSTRAINT fk_rs_reservation FOREIGN KEY (reservation_id) REFERENCES reservations(id),
   CONSTRAINT fk_rs_service FOREIGN KEY (service_id) REFERENCES services(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Comptes de démonstration (mots de passe hachés avec bcrypt)
+-- INSERT IGNORE : ne fait rien si l'email existe déjà
+INSERT IGNORE INTO users (full_name, email, password_hash, role) VALUES
+  ('Admin', 'admin@hotel.com', '$2b$10$yNHyJWs6kbqBscPqQ44VfufBDvUaa94FCBZGs376J/mr3la2kURCq', 'admin'),
+  ('Manager', 'manager@hotel.com', '$2b$10$ESHqgDG8o2tpfE3hEUe6MO.6xUl2130/zF48v5UckoBuHI5WmOZN.', 'manager'),
+  ('Receptionist', 'reception@hotel.com', '$2b$10$nPvyBmaaPHDCpiWL5RKctOHuWwrV5Z7XrrXs58yT/fN9GAxc/LWje', 'receptionist');
+-- Comptes de démonstration (mots de passe hachés avec bcrypt)
+-- INSERT IGNORE : ne fait rien si l'email existe déjà
+INSERT IGNORE INTO users (full_name, email, password_hash, role) VALUES
+  ('Admin', 'admin@hotel.com', '$2b$10$yNHyJWs6kbqBscPqQ44VfufBDvUaa94FCBZGs376J/mr3la2kURCq', 'admin'),
+  ('Manager', 'manager@hotel.com', '$2b$10$ESHqgDG8o2tpfE3hEUe6MO.6xUl2130/zF48v5UckoBuHI5WmOZN.', 'manager'),
+  ('Receptionist', 'reception@hotel.com', '$2b$10$nPvyBmaaPHDCpiWL5RKctOHuWwrV5Z7XrrXs58yT/fN9GAxc/LWje', 'receptionist');
