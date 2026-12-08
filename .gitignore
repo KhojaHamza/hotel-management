@@ -19,3 +19,4 @@ Thumbs.db
 # Docker / CI artifacts
 mysql-data/
 artifacts/
+diagnostic-backend.txt

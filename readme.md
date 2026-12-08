@@ -161,4 +161,4 @@ Types : feat, fix, docs, style, refactor, test, chore, build, ci
 
 ## Équipe
 
-Projet réalisé par une équipe de 4 étudiants, 3 LIG, ISG Sousse, 2026-2027.
+Projet réalisé par fode, hamza,nour et yassmine, 3 LIG, ISG Sousse, 2026-2027.
